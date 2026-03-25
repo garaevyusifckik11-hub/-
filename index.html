@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mexico Hockey: Gemini & Yusif Garaev</title>
+    <style>
+        @import url('https://fonts.googleapis.com');
+        
+        :root { 
+            --mex-red: #ce1126; 
+            --mex-green: #006847; 
+            --mex-gold: #febd11; 
+        }
+
+        body { 
+            margin: 0; 
+            background: #010409; 
+            overflow: hidden; 
+            font-family: 'Rubik', sans-serif; 
+            touch-action: none; 
+            color: white; 
+        }
+        
+        /* ЭКРАН ЗАГРУЗКИ */
+        #splash {
+            position: fixed; inset: 0; background: #000; z-index: 1000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.5s ease;
+        }
+        .dev-text { font-size: 14px; letter-spacing: 3px; color: var(--mex-gold); margin-top: 20px; animation: pulse 1.5s infinite; }
+
+        /* МЕНЮ */
+        #menu {
+            position: fixed; inset: 0; z-index: 500;
+            background: radial-gradient(circle at center, #1e3a8a, #020617);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .hero-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 20px; }
+        .hero-card { 
+            width: 80px; height: 80px; border-radius: 50%; 
+            border: 3px solid rgba(255,255,255,0.3); cursor: pointer; 
+            transition: 0.3s; background: #222; overflow: hidden;
+        }
+        .hero-card.active { border-color: var(--mex-gold); transform: scale(1.1); box-shadow: 0 0 20px var(--mex-gold); }
+
+        .btn-play {
+            background: linear-gradient(180deg, #22c55e, #15803d);
+            border: none; padding: 15px 60px; border-radius: 50px;
+            font-size: 24px; color: white; cursor: pointer; 
+            box-shadow: 0 6px 0 #064e3b; margin-top: 20px; font-weight: bold;
+        }
+        .btn-play:active { transform: translateY(4px); box-shadow: 0 2px 0 #064e3b; }
+
+        /* ИНТЕРФЕЙС (HUD) */
+        #hud { 
+            position: fixed; top: 20px; left: 0; right: 0; 
+            display: none; justify-content: space-around; z-index: 100; 
+        }
+        .score-box { 
+            background: rgba(0,0,0,0.6); padding: 10px 20px; 
+            border-radius: 12px; border: 2px solid var(--mex-gold);
+            font-size: 20px; font-weight: bold;
+        }
+
+        canvas { display: block; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- Экран загрузки -->
+    <div id="splash">
+        <h1 style="color: var(--mex-green); margin:0;">MEXICO HOCKEY</h1>
+        <div class="dev-text">GEMINI & YUSIF GARAEV</div>
+    </div>
+
+    <!-- Главное меню -->
+    <div id="menu">
+        <h2 style="margin-bottom: 10px;">ВЫБЕРИ ГЕРОЯ</h2>
+        <div class="hero-grid">
+            <div class="hero-card active" onclick="selectHero(this, 'Gemini')"></div>
+            <div class="hero-card" onclick="selectHero(this, 'Yusif')"></div>
+            <div class="hero-card" onclick="selectHero(this, 'Eagle')"></div>
+            <div class="hero-card" onclick="selectHero(this, 'Aztec')"></div>
+        </div>
+        <button class="btn-play" onclick="startGame()">ИГРАТЬ</button>
+    </div>
+
+    <!-- Игровой интерфейс -->
+    <div id="hud">
+        <div class="score-box">МЕКСИКА: <span id="p1-score">0</span></div>
+        <div class="score-box">CPU: <span id="p2-score">0</span></div>
+    </div>
+
+    <canvas id="game"></canvas>
+
+    <script>
+        const splash = document.getElementById('splash');
+        const menu = document.getElementById('menu');
+        const hud = document.getElementById('hud');
+        const canvas = document.getElementById('game');
+        
+        let selectedHero = 'Gemini';
+
+        // Инициализация при загрузке
+        window.onload = () => {
+            setTimeout(() => {
+                splash.style.opacity = '0';
+                setTimeout(() => splash.classList.add('hidden'), 500);
+            }, 2000);
+        };
+
+        function selectHero(el, name) {
+            document.querySelectorAll('.hero-card').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            selectedHero = name;
+            console.log("Выбран герой:", selectedHero);
+        }
+
+        function startGame() {
+            menu.classList.add('hidden');
+            hud.style.display = 'flex';
+            initPhysics();
+        }
+
+        function initPhysics() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const ctx = canvas.getContext('2d');
+            
+            // Здесь будет основной цикл отрисовки игры
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Рисуем временный фон поля
+                ctx.strokeStyle = "rgba(255,255,255,0.2)";
+                ctx.lineWidth = 5;
+                ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+                
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>
